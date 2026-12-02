@@ -23,10 +23,16 @@ jobs:
 
       - name: Fix Folder Structure
         run: |
-          # Move everything from lib/lib to lib (in case of nesting)
-          if [ -d "lib/lib" ]; then cp -r lib/lib/* lib/ && rm -rf lib/lib; fi
-          # Ensure screens and widgets folders are in the right place
-          if [ -d "lib/screens" ]; then mv lib/screens ./screens_temp && mv ./screens_temp lib/screens; fi
+          mkdir -p lib/widgets lib/screens
+          # If you accidentally put them in lib, move them to widgets
+          [ -f lib/common.dart ] && mv lib/common.dart lib/widgets/
+          [ -f lib/add_sheet.dart ] && mv lib/add_sheet.dart lib/widgets/
+          
+          # If you put screens in lib, move them to screens
+          [ -f lib/home_screen.dart ] && mv lib/home_screen.dart lib/screens/
+          [ -f lib/history_screen.dart ] && mv lib/history_screen.dart lib/screens/
+          [ -f lib/bills_screen.dart ] && mv lib/bills_screen.dart lib/screens/
+          [ -f lib/shell.dart ] && mv lib/shell.dart lib/screens/
 
       - name: Generate Android project
         run: |
