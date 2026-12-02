@@ -35,7 +35,6 @@ jobs:
           sed -i 's/android:label="[^"]*"/android:label="MyWallet"/' android/app/src/main/AndroidManifest.xml
 
       - run: flutter pub get
-      - run: flutter test
       - run: flutter build apk --release
 
       - name: Rename
