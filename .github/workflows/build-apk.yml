@@ -24,15 +24,13 @@ jobs:
       - name: Fix Folder Structure
         run: |
           mkdir -p lib/widgets lib/screens
-          # If you accidentally put them in lib, move them to widgets
-          [ -f lib/common.dart ] && mv lib/common.dart lib/widgets/
-          [ -f lib/add_sheet.dart ] && mv lib/add_sheet.dart lib/widgets/
-          
-          # If you put screens in lib, move them to screens
-          [ -f lib/home_screen.dart ] && mv lib/home_screen.dart lib/screens/
-          [ -f lib/history_screen.dart ] && mv lib/history_screen.dart lib/screens/
-          [ -f lib/bills_screen.dart ] && mv lib/bills_screen.dart lib/screens/
-          [ -f lib/shell.dart ] && mv lib/shell.dart lib/screens/
+          mv -f lib/common.dart lib/widgets/ 2>/dev/null || true
+          mv -f lib/add_sheet.dart lib/widgets/ 2>/dev/null || true
+          mv -f lib/home_screen.dart lib/screens/ 2>/dev/null || true
+          mv -f lib/history_screen.dart lib/screens/ 2>/dev/null || true
+          mv -f lib/bills_screen.dart lib/screens/ 2>/dev/null || true
+          mv -f lib/shell.dart lib/screens/ 2>/dev/null || true
+          true
 
       - name: Generate Android project
         run: |
