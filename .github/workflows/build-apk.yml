@@ -1,0 +1,47 @@
+name: Build MyWallet APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Fix Folder Structure
+        run: |
+          # Move everything from lib/lib to lib (in case of nesting)
+          if [ -d "lib/lib" ]; then cp -r lib/lib/* lib/ && rm -rf lib/lib; fi
+          # Ensure screens and widgets folders are in the right place
+          if [ -d "lib/screens" ]; then mv lib/screens ./screens_temp && mv ./screens_temp lib/screens; fi
+
+      - name: Generate Android project
+        run: |
+          flutter create --project-name mywallet --org com.stanford --platforms android .
+          rm -f test/widget_test.dart
+          sed -i 's/android:label="[^"]*"/android:label="MyWallet"/' android/app/src/main/AndroidManifest.xml
+
+      - run: flutter pub get
+      - run: flutter test
+      - run: flutter build apk --release
+
+      - name: Rename
+        run: cp build/app/outputs/flutter-apk/app-release.apk MyWallet.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyWallet-apk
+          path: MyWallet.apk
